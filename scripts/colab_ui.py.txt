@@ -1,0 +1,89 @@
+﻿import ipywidgets as w
+from IPython.display import display
+
+def choices(names):
+    return w.VBox([w.Checkbox(description=name, indent=False, layout=w.Layout(width="100%"))
+                   for name in names])
+
+def selected(box):
+    return [item.description for item in box.children if item.value]
+
+def documents(box):
+    items = selected(box.children[0])
+    uploads = box.children[1].value
+    if isinstance(uploads, dict):  # ipywidgets 7
+        uploads = uploads.values()
+    for item in uploads:
+        name = item.get("name") or item["metadata"]["name"]
+        raw = bytes(item["content"])
+        if Path(name).suffix.lower() not in (".txt", ".md") or len(raw) > MAX_BYTES:
+            raise ValueError("書類は8 MB以下の .txt または .md を指定してください。")
+        items.append(dict(name=name, text=raw.decode("utf-8-sig")))
+    return items
+
+def refresh_documents(change=None):
+    for box, folder in [(instructions, "instructions"), (notices, "submissions")]:
+        box.children = (choices(catalog(selected(scope), folder)),
+                        w.FileUpload(accept=".txt,.md", multiple=True, description="端末から追加"))
+
+def switch_mode(change=None):
+    reviewing = mode.value == "review"
+    question.layout.display = "none" if reviewing else ""
+    papers.layout.display = "" if reviewing else "none"
+    run_button.description = "審査する" if reviewing else "質問する"
+    result.clear_output()
+
+def submit(button):
+    button.disabled = True
+    result.clear_output()
+    with result:
+        try:
+            data = dict(mode=mode.value, businesses=selected(scope), model=model.value.strip(),
+                        topK=limit.value, keyword=keyword.value, question=question.value.strip())
+            if mode.value == "review":
+                data.update(instructions=documents(instructions), notices=documents(notices))
+            args = input_args(data)
+            args.host = HOST
+            args.data_dir = DATA_DIR
+            ensure_no_unresolved_placeholders(args.question.render() if isinstance(args.question, ReviewRequest)
+                                              else args.question)
+            print("準備中", args.model, "／", "、".join(args.business) or "全業務", flush=True)
+            prepare_models(args)
+            answer, chunks = run_command(args, console=False)
+            print("\n審査結果" if data["mode"] == "review" else "\n回答")
+            print(answer)
+            if chunks:
+                print("\n参照資料")
+                if full.value:
+                    print(build_context(chunks))
+                else:
+                    for i, chunk in enumerate(chunks, 1):
+                        print(f"[Source {i}] {chunk['path']}（分割番号 {chunk['chunk_index']}）")
+                        print(chunk["content"][:240])
+            else:
+                print("参照資料なし")
+        except Exception as exc:
+            print("実行できませんでした。", exc)
+        finally:
+            button.disabled = False
+
+mode = w.ToggleButtons(options=[("業務に質問", "ask"), ("書類を審査", "review")])
+scope = choices(businesses(DEFAULT_DB_PATH))
+question = w.Textarea(placeholder="例）事業を廃止する場合、どのような届出が必要ですか？",
+                      rows=5, layout=w.Layout(width="100%"))
+instructions, notices = w.VBox(), w.VBox()
+papers = w.VBox([w.Label("審査指示書"), instructions, w.Label("申請書・届出書・添付資料"), notices])
+model = w.Text(description="モデル", value=defaults().model)
+limit = w.BoundedIntText(description="検索件数", min=1, max=50, value=defaults().top_k)
+keyword = w.Checkbox(description="キーワード検索のみ")
+full = w.Checkbox(description="取得した本文を全文表示")
+run_button = w.Button(button_style="primary")
+result = w.Output()
+for item in scope.children:
+    item.observe(refresh_documents, names="value")
+mode.observe(switch_mode, names="value")
+run_button.on_click(submit)
+refresh_documents()
+switch_mode()
+display(w.VBox([mode, w.Label("対象業務（複数選択可）"), scope, question, papers,
+                model, limit, keyword, full, run_button, result]))

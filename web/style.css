@@ -1,0 +1,77 @@
+*{box-sizing:border-box}
+:root{font:15px/1.7 "Yu Gothic UI","Meiryo",sans-serif;color:#162f44;background:#f3f6fa;--accent:#096d68;--line:#d9e2ea}
+body,h1,h2,fieldset{margin:0}
+header{background:#132f45;color:white}
+main,header div{width:min(1180px,93%);margin:auto}
+header div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header div{height:66px;font-size:19px}
+header span{background:#57dfc7;color:#11354a;padding:3px 7px;border-radius:8px;margin-right:6px}
+header small{color:#c5dbe9;overflow-wrap:anywhere}
+main{padding:32px 0}
+h1{font-size:28px}
+h2{font-size:20px}
+nav{width:fit-content;background:#e4ebf1;border-radius:10px;padding:4px;margin:18px 0}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;font-weight:bold;background:transparent;padding:9px 22px;border-radius:7px}
+[aria-pressed=true],#run{background:var(--accent);color:white}
+button:hover{filter:brightness(1.14)}
+.layout{display:grid;grid-template-columns:minmax(335px,39%) minmax(0,1fr);gap:22px;align-items:start}
+form,section{background:white;border:1px solid var(--line);border-radius:14px;padding:25px;box-shadow:0 4px 16px #1a435007;min-width:0}
+fieldset{border:none;padding:0;min-width:0}
+section{min-height:420px;overflow-wrap:anywhere}
+section .row{border-bottom:1px solid var(--line);padding-bottom:14px}
+p,small,footer{color:#566d81;font-size:13px}
+footer{text-align:center;margin-top:24px}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+.choice{display:flex;font-weight:normal;font-size:14px;gap:6px;align-items:center;cursor:pointer;margin:6px 0;overflow-wrap:anywhere}
+input{accent-color:var(--accent)}
+#businesses{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#businesses label{background:#eef5f7;padding:6px 12px;border-radius:6px;margin:0}
+textarea,input:not([type=checkbox]){width:100%;border:1px solid #bdccd8;border-radius:7px;padding:10px;resize:vertical}
+.choices{max-height:146px;overflow:auto;background:#f6f9fb;padding:3px 8px;margin-bottom:6px}
+.choices:empty{display:none}
+input[type=file]{font-size:13px}
+details{margin:16px 0;border-top:1px solid var(--line);padding-top:12px}
+summary,#copy{color:var(--accent);cursor:pointer;font-weight:bold;font-size:14px}
+#copy{padding:3px 8px;background:#e5f6f3}
+#run{width:100%;padding:12px}
+:disabled{cursor:wait;opacity:.7}
+#status:not(:empty){background:#f2f7fa;border-radius:8px;padding:16px}
+#status.error,#previewBody.error{color:#a53325;background:#fff3ef}
+.previews button,#closePreview{color:var(--accent);background:#e5f6f3;font-size:14px;min-height:44px}
+.previews button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:7px;text-align:left;padding:9px 12px}
+.previews span{font-weight:normal;color:#234654;overflow-wrap:anywhere}
+.previews strong{flex:none}
+body:has(dialog[open]){overflow:hidden}
+#preview{width:min(94%,840px);max-height:90dvh;border:none;border-radius:14px;color:inherit;padding:clamp(14px,3vw,26px)}
+#preview[open]{display:flex;flex-direction:column;gap:12px}
+#preview::backdrop{background:#10283bb3}
+#previewName{font-size:17px;overflow-wrap:anywhere}
+#previewBody{margin:0;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain;padding:14px;background:#f3f6fa;border-radius:8px;tab-size:4}
+#status.busy{border-left:4px solid var(--accent)}
+pre{white-space:pre-wrap;font:inherit;line-height:1.95}
+details pre{background:#f6f9fb;padding:12px;font-size:13px}
+.retrieved{background:#f3f7fa;border:1px solid var(--line);border-radius:10px;padding:12px}
+.retrieved>div{background:white;padding:12px;border-radius:8px;margin-top:10px}
+.retrieved .row{border:0;padding:0}
+.retrieved button{flex:none;font-size:14px;color:var(--accent);background:#e5f6f3;padding:8px 12px}
+.retrieved details{margin:9px 0 0;padding-top:9px}
+.retrieved pre{max-height:45vh;overflow:auto;font-size:14px;margin-bottom:0}
+@media(max-width:780px){
+  .layout{grid-template-columns:100%;gap:16px}
+  header div{height:auto;align-items:flex-start;flex-direction:column;gap:3px;padding:12px 0}
+  main{padding:16px 0}
+  h1{font-size:23px}
+  nav{width:100%;margin:12px 0}
+  nav button{flex:1}
+  form,section{padding:15px;overflow-wrap:anywhere}
+  section{min-height:180px}
+  button,.choice,summary{min-height:44px}
+  button{padding:8px}
+  .row{flex-wrap:wrap}
+  input,textarea{font-size:16px;min-width:0}
+  input[type=checkbox]{flex:none;width:19px;height:19px}
+  #businesses label{max-width:100%}
+  .choices{max-height:220px}
+  #title{scroll-margin-top:20px}
+}

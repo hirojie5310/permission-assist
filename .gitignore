@@ -1,0 +1,13 @@
+﻿.DS_Store
+.venv/
+__pycache__/
+*.pyc
+*.key
+
+# Local settings and generated files
+/.vscode/
+/.tmp_doc_review/
+/outputs/
+/data/*.sqlite3*
+/docs/３パターンのコマンドでの実行結果.docx
+.env
